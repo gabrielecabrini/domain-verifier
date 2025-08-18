@@ -20,6 +20,7 @@ services:
     restart: always
     environment:
       DATABASE_URL: postgres://user:pass@db:5432/domainverifier?sslmode=disable
+      DNS_SERVER_ADDRESS: "1.1.1.1:53"
     ports:
       - "8080:8080"
     depends_on:

@@ -3,16 +3,17 @@ package verifier
 import (
 	"context"
 	"net"
+	"os"
 	"time"
 )
 
-var cloudflareResolver = &net.Resolver{
+var dnsResolver = &net.Resolver{
 	PreferGo: true,
 	Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
 		d := net.Dialer{
 			Timeout: time.Second * 5,
 		}
-		return d.DialContext(ctx, "udp", "1.1.1.1:53")
+		return d.DialContext(ctx, "udp", os.Getenv("DNS_SERVER_ADDRESS"))
 	},
 }
 
@@ -22,7 +23,7 @@ func (d *DomainInfo) Check() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	records, err := cloudflareResolver.LookupTXT(ctx, d.Domain)
+	records, err := dnsResolver.LookupTXT(ctx, d.Domain)
 	if err != nil {
 		d.Status = StatusFailed
 		d.LastCheckedAt = &now
