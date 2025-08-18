@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"embed"
+	"errors"
 	"log"
 	"os"
 
@@ -28,19 +29,19 @@ func NewDB(ctx context.Context) *pgxpool.Pool {
 
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
-		log.Fatalf("Database error: %v", err)
+		log.Fatalf("database error: %v", err)
 	}
 
 	dbpool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
-		log.Fatalf("Unable to create connection pool: %v", err)
+		log.Fatalf("unable to create connection pool: %v", err)
 	}
 
 	if err := dbpool.Ping(ctx); err != nil {
-		log.Fatalf("Unable to ping database: %v", err)
+		log.Fatalf("unable to ping database: %v", err)
 	}
 
-	log.Printf("Connected to database %v", cfg.ConnConfig.Database)
+	log.Printf("connected to database '%v'", cfg.ConnConfig.Database)
 	return dbpool
 }
 
@@ -66,7 +67,7 @@ func runMigrations(databaseURL string) {
 		log.Fatalf("failed to init migrate instance: %v", err)
 	}
 
-	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
+	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		log.Fatalf("failed to apply migrations: %v", err)
 	}
 
