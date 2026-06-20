@@ -64,6 +64,10 @@ func (r *Repository) UpdateDomain(ctx context.Context, d verifier.DomainInfo) er
 	return nil
 }
 
+func (r *Repository) Ping(ctx context.Context) error {
+	return r.pool.Ping(ctx)
+}
+
 func (r *Repository) DeleteDomain(ctx context.Context, d verifier.DomainInfo) error {
 	cmdTag, err := r.pool.Exec(ctx,
 		`DELETE FROM domains WHERE domain = $1`, d.Domain,

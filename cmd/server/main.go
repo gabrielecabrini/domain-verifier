@@ -39,13 +39,17 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(chimw.Logger)
 	r.Use(chimw.RealIP)
-	r.Use(middleware.ResponseWrapper)
-	h := handlers.NewDomainHandler(repo)
 
-	r.Post("/domains", h.CreateDomain)
-	r.Get("/domains", h.GetDomains)
-	r.Post("/domains/check", h.CheckDomain)
-	r.Delete("/domains", h.DeleteDomain)
+	h := handlers.NewDomainHandler(repo)
+	r.Get("/health", h.Health)
+
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.ResponseWrapper)
+		r.Post("/domains", h.CreateDomain)
+		r.Get("/domains", h.GetDomains)
+		r.Post("/domains/check", h.CheckDomain)
+		r.Delete("/domains", h.DeleteDomain)
+	})
 
 	err := http.ListenAndServe(":8080", r)
 	if err != nil {

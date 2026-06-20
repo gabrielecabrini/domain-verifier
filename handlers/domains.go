@@ -81,6 +81,16 @@ func (h *DomainHandler) CheckDomain(w http.ResponseWriter, r *http.Request) {
 
 }
 
+func (h *DomainHandler) Health(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if err := h.Repo.Ping(r.Context()); err != nil {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		json.NewEncoder(w).Encode(map[string]string{"status": "unavailable"})
+		return
+	}
+	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+}
+
 func (h *DomainHandler) DeleteDomain(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Domain string `json:"domain"`
